@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
 const FRAMES = {
-  idle: "/gab-ai-avatar.jpg",
-  blink: "/gab-ai-blink.jpg",
-  speaking: "/gab-ai-speaking.jpg",
+  idle: "./gab-ai-avatar.jpg",
+  blink: "./gab-ai-blink.jpg",
+  speaking: "./gab-ai-speaking.jpg",
 };
 
 /**

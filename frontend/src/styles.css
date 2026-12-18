@@ -297,9 +297,10 @@ body,
   flex-direction: column;
   justify-content: space-between;
   padding: 0;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(11, 6, 20, 0.15) 0%, rgba(6, 2, 11, 0.55) 100%),
-    url("/gab-os-wallpaper.jpg") center / cover no-repeat;
+  background-color: var(--bg-obsidian);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   animation: desktopWake 1s ease-out both;
 }
 

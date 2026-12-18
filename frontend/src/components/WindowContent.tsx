@@ -153,7 +153,7 @@ export function WindowContent({
             </div>
             {showSheet && (
               <img
-                src="/gab-ai-sheet.jpg"
+                src="./gab-ai-sheet.jpg"
                 alt="Gab.AI Character Reference Sheet"
                 style={{ width: "100%", borderRadius: "4px", marginTop: "0.65rem", border: "1px solid var(--rose-border)" }}
               />

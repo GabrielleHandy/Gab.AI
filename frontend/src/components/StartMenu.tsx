@@ -19,7 +19,7 @@ export function StartMenu({ onOpenApp, onReboot }: StartMenuProps) {
 
   return <aside className="start-menu">
     <div className="start-menu-banner">
-      <img src="/gab-os-logo.jpg" alt="GAB.OS" className="start-menu-logo" /></div>
+      <img src="./gab-os-logo.jpg" alt="GAB.OS" className="start-menu-logo" /></div>
     <div className="start-menu-list"> {DESKTOP_APPS.map((app) => {
       return <button key={app.id} className="start-menu-item" onClick={()=>onOpenApp(app.id)}>
         <img src={app.icon} alt="" className="taskbar-tab-icon" /> <span>{app.label}</span>

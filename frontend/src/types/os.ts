@@ -24,9 +24,9 @@ export interface WindowManagerState {
 }
 
 export const DESKTOP_APPS: DesktopAppMeta[] = [
-  { id: "gab_ai", label: "Gab.AI", icon: "/icons/gab-ai.jpg", title: "GAB.AI // HOLOGRAPHIC ASSISTANT" },
-  { id: "projects", label: "Projects", icon: "/icons/projects.jpg", title: "PROJECTS // PORTFOLIO" },
-  { id: "about", label: "About Me", icon: "/icons/about.jpg", title: "ABOUT // GABRIELLE HANDY" },
-  { id: "resume", label: "Resume", icon: "/icons/resume.jpg", title: "RESUME // EXPERIENCE" },
-  { id: "contact", label: "Contact", icon: "/icons/contact.jpg", title: "CONTACT // LINKS" },
+  { id: "gab_ai", label: "Gab.AI", icon: "./icons/gab-ai.jpg", title: "GAB.AI // HOLOGRAPHIC ASSISTANT" },
+  { id: "projects", label: "Projects", icon: "./icons/projects.jpg", title: "PROJECTS // PORTFOLIO" },
+  { id: "about", label: "About Me", icon: "./icons/about.jpg", title: "ABOUT // GABRIELLE HANDY" },
+  { id: "resume", label: "Resume", icon: "./icons/resume.jpg", title: "RESUME // EXPERIENCE" },
+  { id: "contact", label: "Contact", icon: "./icons/contact.jpg", title: "CONTACT // LINKS" },
 ];

@@ -28,8 +28,14 @@ export default function App() {
   }
 
   return (
-    <main className="desktop">
-      <img src="/gab-os-logo.jpg" alt="" className="desktop-watermark" />
+    <main
+      className="desktop"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 50% 50%, rgba(11, 6, 20, 0.15) 0%, rgba(6, 2, 11, 0.55) 100%), url("./gab-os-wallpaper.jpg")',
+      }}
+    >
+      <img src="./gab-os-logo.jpg" alt="" className="desktop-watermark" />
       <div className="desktop-workspace">
     <nav className="icon-column">
       {DESKTOP_APPS.filter((app)=> app.id !== "gab_ai").map( app => 

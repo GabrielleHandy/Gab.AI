@@ -35,6 +35,12 @@ export function BootScreen({ onComplete }: BootScreenProps) {
   const [progress, setProgress] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
 
+  // Silently wake hosted Render backend while boot animation plays
+  useEffect(() => {
+    const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+    void fetch(`${apiBase}/api/health`).catch(() => {});
+  }, []);
+
   const finishBoot = () => {
   if (isExiting) return;
   playWakeChime()
@@ -80,7 +86,7 @@ useEffect(() => {
       <span>GAB.OS v3.2 // [🔋 100%]</span>
       </div>
 
-      <img src="/gab-os-logo.jpg" alt="GAB.OS" className="boot-logo-img" />
+      <img src="./gab-os-logo.jpg" alt="GAB.OS" className="boot-logo-img" />
       <div className="boot-terminal">
         <div className="boot-progress-wrap">
   <div className="boot-progress-label">
