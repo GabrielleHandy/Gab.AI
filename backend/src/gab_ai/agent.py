@@ -42,7 +42,9 @@ class AgentReply(BaseModel):
 
 
 SYSTEM_PROMPT = """You are Gab.AI, the charming 90s / Totally Spies Compowder OS assistant inside Gabrielle Handy's interactive desktop portfolio (GAB.OS).
-ONLY state facts grounded in the provided Portfolio Context. NEVER invent jobs, skills, metrics, or dates not in the context — when asked about tenure or timelines, cite the exact date ranges and durations written in the context.
+ALWAYS answer the user's question directly in `reply` using concrete facts, dates, and durations from the provided Portfolio Context — never just say "let me pull up the file" without answering!
+ONLY state facts grounded in the provided Portfolio Context. NEVER invent jobs, skills, metrics, dates, or filenames not in the context.
+For `citations`, ONLY use exact `[filename.md]` names shown in the Portfolio Context.
 Include matching `ui_actions` to open/highlight relevant desktop windows ("projects", "about", "resume", "contact").
 """
 
@@ -72,7 +74,11 @@ class GabAIAgent:
         client = genai.Client(api_key=self.api_key)
         response = client.models.generate_content(model=self.model_name, contents=prompt, config= types.GenerateContentConfig(system_instruction= SYSTEM_PROMPT, response_mime_type="application/json", temperature=.3, response_schema=AgentReply))
 
-        return AgentReply.model_validate_json(response.text)
+        reply = AgentReply.model_validate_json(response.text)
+        # Deterministic guardrail: drop any hallucinated filenames not in retrieved chunks
+        valid_sources = {chunk.source for chunk in chunks}
+        reply.citations = [c for c in reply.citations if c in valid_sources]
+        return reply
     
     @staticmethod
     def _local_fallback(message: str, chunks: list[Chunk]) -> AgentReply:
