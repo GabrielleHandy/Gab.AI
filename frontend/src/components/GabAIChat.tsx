@@ -103,23 +103,23 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
       <div className="gabai-header">
         <img
           src={avatarSrc}
-          width={72}
-          height={72}
+          width={56}
+          height={56}
           className={`hologram-avatar ${isListening ? "listening" : status}`}
         />
-        <span className="gabai-status">
-          {isListening ? "LISTENING" : status}
+        <div className="gabai-title-row">
+          <span className="gabai-name">GAB.AI</span>
+          <span className="gabai-slash">//</span>
+          <span className="gabai-status">
+            {isListening ? "LISTENING" : status === "idle" ? "ONLINE" : status.toUpperCase()}
+          </span>
+          <span className={`online-dot ${isListening ? "listening" : status}`} />
           {isListening && (
             <span className="voice-wave">
               <span /><span /><span />
             </span>
           )}
-        </span>
-      </div>
-      <div className="gabai-prompts">
-        {QUICK_PROMPTS.map((prompt) => {
-          return <button key={prompt} className="gabai-chip" onClick={() => sendMessage(prompt)}>{prompt}</button>
-        })}
+        </div>
       </div>
       <div className="gabai-messages">
         {messages.map((mess, i) => (
@@ -133,6 +133,13 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
               </div>
             )}
           </div>
+        ))}
+      </div>
+      <div className="gabai-prompts">
+        {QUICK_PROMPTS.map((prompt) => (
+          <button key={prompt} type="button" className="gabai-chip" onClick={() => sendMessage(prompt)}>
+            {prompt}
+          </button>
         ))}
       </div>
       {pinnedContext && (
