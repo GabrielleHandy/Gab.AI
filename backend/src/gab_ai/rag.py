@@ -17,7 +17,20 @@ from pathlib import Path
 import re
 
 
-KNOWLEDGE_DIR = Path(__file__).resolve().parents[2] / "knowledge"
+def _resolve_knowledge_dir() -> Path:
+    """Locate knowledge/*.md in both editable local dev and non-editable pip installs (Render)."""
+    candidates = [
+        Path(__file__).resolve().parents[2] / "knowledge",  # editable / local src layout
+        Path.cwd() / "knowledge",                           # Render working dir (backend/)
+        Path.cwd() / "backend" / "knowledge",               # repo root working dir
+    ]
+    for path in candidates:
+        if path.is_dir() and any(path.glob("*.md")):
+            return path
+    return candidates[0]
+
+
+KNOWLEDGE_DIR = _resolve_knowledge_dir()
 
 
 @dataclass(frozen=True)
