@@ -581,6 +581,21 @@ body,
   color: rgba(238, 244, 255, 0.9);
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.18);
+  text-decoration: none;
+}
+
+.pill-link {
+  color: #8eeeff;
+  border-color: rgba(56, 242, 255, 0.45);
+  background: rgba(56, 242, 255, 0.12);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.pill-link:hover {
+  transform: translateY(-1px);
+  background: rgba(56, 242, 255, 0.22);
+  box-shadow: 0 0 12px rgba(56, 242, 255, 0.45);
 }
 
 .action-link {

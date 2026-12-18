@@ -37,23 +37,13 @@ export function WindowContent({
           <div className={`section-card ${highlighted === "findbot" ? "highlighted" : ""}`}>
             <div className="card-head">
               <h3>FindBot — 100% Local Visual Search Robot</h3>
-              <div style={{ display: "flex", gap: "0.35rem" }}>
-                <button
-                  type="button"
-                  className="action-link"
-                  onClick={() => onPinContext?.("Project: FindBot (100% Local Visual Search Robot)")}
-                >
-                  Ask Gab.AI ✦
-                </button>
-                <a
-                  href="https://github.com/GabrielleHandy/findbot"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="action-link"
-                >
-                  GitHub ↗
-                </a>
-              </div>
+              <button
+                type="button"
+                className="action-link"
+                onClick={() => onPinContext?.("Project: FindBot (100% Local Visual Search Robot)")}
+              >
+                Ask Gab.AI ✦
+              </button>
             </div>
             <p className="card-copy">
               Privacy-first indoor search rover with MuJoCo 3D sim, FastAPI/WebSockets PWA, local VLMs
@@ -61,7 +51,23 @@ export function WindowContent({
               (<strong>66.7% strict success / 100% visual find rate</strong>).
             </p>
             <div className="pill-row">
-              {["Python", "MuJoCo", "FastAPI", "Local VLMs", "Eval Harness"].map((t) => (
+              <a
+                href="https://github.com/GabrielleHandy/findbot"
+                target="_blank"
+                rel="noreferrer"
+                className="tech-pill pill-link"
+              >
+                GitHub ↗
+              </a>
+              <a
+                href="https://github.com/GabrielleHandy/findbot/blob/main/evals/EXPERIMENT_LOG.md"
+                target="_blank"
+                rel="noreferrer"
+                className="tech-pill pill-link"
+              >
+                Eval Log ↗
+              </a>
+              {["Python", "MuJoCo", "FastAPI", "Local VLMs"].map((t) => (
                 <span key={t} className="tech-pill">{t}</span>
               ))}
             </div>
@@ -84,7 +90,15 @@ export function WindowContent({
               input, and automated <code>pytest</code> hallucination/prompt-injection evals.
             </p>
             <div className="pill-row">
-              {["React", "TypeScript", "Vector RAG", "Gemini API", "pytest Evals"].map((t) => (
+              <a
+                href="https://github.com/GabrielleHandy/Gab.AI"
+                target="_blank"
+                rel="noreferrer"
+                className="tech-pill pill-link"
+              >
+                GitHub ↗
+              </a>
+              {["React", "TypeScript", "Vector RAG", "Gemini API", "pytest"].map((t) => (
                 <span key={t} className="tech-pill">{t}</span>
               ))}
             </div>
