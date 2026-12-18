@@ -7,7 +7,9 @@ import { DesktopIcon } from "./components/DesktopIcon";
 import { RetroWindow } from "./components/RetroWindow";
 import { WindowContent } from "./components/WindowContent";
 import { useAvatarFrame } from "./hooks/useAvatarFrame";
+import { useIsMobile } from "./hooks/useIsMobile";
 import { StartMenu } from "./components/StartMenu";
+import { MobileShell } from "./components/MobileShell";
 
 /**
  * React Lesson 1:
@@ -22,9 +24,25 @@ export default function App() {
   const [isStartOpen, setIsStartOpen] = useState(false);
   const [pinnedContext, setPinnedContext] = useState<string | null>(null);
   const avatarSrc = useAvatarFrame("idle");
+  const isMobile = useIsMobile();
   const isAiOpen = state.openWindows.includes("gab_ai");
   if (!isBooted) {
     return <BootScreen onComplete={() => setIsBooted(true)} />;
+  }
+
+  if (isMobile) {
+    return (
+      <MobileShell
+        state={state}
+        pinnedContext={pinnedContext}
+        onPinContext={(ctx) => {
+          setPinnedContext(ctx);
+          if (ctx) dispatch({ type: "open_window", window_id: "gab_ai" });
+        }}
+        onAction={dispatch}
+        onReboot={() => setIsBooted(false)}
+      />
+    );
   }
 
   return (
