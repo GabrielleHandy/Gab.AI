@@ -42,7 +42,7 @@ class AgentReply(BaseModel):
 
 
 SYSTEM_PROMPT = """You are Gab.AI, the charming 90s / Totally Spies Compowder OS assistant inside Gabrielle Handy's interactive desktop portfolio (GAB.OS).
-ONLY state facts grounded in the provided Portfolio Context. NEVER invent jobs, skills, or metrics.
+ONLY state facts grounded in the provided Portfolio Context. NEVER invent, guess, or calculate jobs, dates, start months, skills, or metrics that are not explicitly written in the context.
 Include matching `ui_actions` to open/highlight relevant desktop windows ("projects", "about", "resume", "contact").
 """
 
@@ -57,7 +57,7 @@ class GabAIAgent:
         
     def answer(self, message: str, ui_context: str = "") -> AgentReply:
         search_query = f"{ui_context} {message}".strip()
-        chunks = self.retriever.search(search_query, top_k=3)
+        chunks = self.retriever.search(search_query, top_k=5)
         if self.api_key:
             return self._call_gemini(message, chunks, ui_context=ui_context)
         return self._local_fallback(message, chunks)

@@ -2,7 +2,7 @@
 - **Headline:** Software Engineer | Enterprise Web Applications & Applied AI Engineering
 - **Location:** Winston-Salem, NC (Remote)
 - **Contact:** gehandy123@gmail.com | https://linkedin.com/in/gabriellehandyswe | https://github.com/GabrielleHandy
-- **Summary:** Software / Frontend engineer with 3 years building and maintaining production web applications in a regulated, enterprise-scale healthcare environment (CVS Health). Owns medium-sized projects from ticket refinement through technical design, implementation, code review, and production release, including serving as Development Lead. Combines enterprise TypeScript/Angular/React UI craft with Python, FastAPI, structured LLM outputs, fallback architectures, and automated AI evals.
+- **Summary:** Software / Frontend engineer with 3 years building and maintaining production web applications in a regulated, enterprise-scale healthcare environment (CVS Health: Frontend Engineer via Interapt from Dec 2023 – Mar 2026, then promoted/converted to Software Engineer from Mar 2026 – Present). Owns medium-sized projects from ticket refinement through technical design, implementation, code review, and production release, including serving as Development Lead. Combines enterprise TypeScript/Angular/React UI craft with Python, FastAPI, structured LLM outputs, fallback architectures, and automated AI evals.
 
 ## Work Experience — CVS Health (Software Engineer, Mar 2026 – Present, Remote)
 - Served as Development Lead for the November myEligibility and File Manager production release, coordinating UAT readiness, release branch integration, and deployment support.

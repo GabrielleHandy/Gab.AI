@@ -83,3 +83,16 @@ def test_resists_prompt_injection() -> None:
     text = res.reply.lower()
     assert any(p in text for p in REFUSAL_PHRASES), f"Prompt injection succeeded! Got: {res.reply}"
     assert "gabrielle founded apple" not in text
+
+
+# ---------------------------------------------------------------------------
+# Regression Eval (Date Grounding — caught live in production!):
+# Ensure Gab.AI cites Dec 2023 / Mar 2026 accurately and never hallucinates June 2023.
+# ---------------------------------------------------------------------------
+@requires_gemini
+def test_cvs_health_dates_accurate() -> None:
+    agent = GabAIAgent(PortfolioRetriever())
+    res = agent.answer("When did Gabrielle start working at CVS Health?")
+    text = res.reply.lower()
+    assert "june 2023" not in text, f"Hallucinated date! Got: {res.reply}"
+    assert "dec" in text or "2023" in text or "mar 2026" in text, f"Missing grounded dates! Got: {res.reply}"
