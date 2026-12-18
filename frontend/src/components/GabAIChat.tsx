@@ -17,13 +17,48 @@ interface AgentReply {
 
 interface GabAIChatProps {
   onAction: (action: WindowAction) => void;
+  pinnedContext: string | null;
+  onClearContext: () => void;
 }
 
-const QUICK_PROMPTS = [
+const DEFAULT_PROMPTS = [
   "Tell me about FindBot",
+  "How did you build GAB.OS?",
   "Does Gabby have leadership experience?",
-  "What did she build at CVS Health?",
 ];
+
+function getSuggestedPrompts(pinnedContext: string | null): string[] {
+  if (!pinnedContext) return DEFAULT_PROMPTS;
+  const ctx = pinnedContext.toLowerCase();
+  if (ctx.includes("findbot")) {
+    return [
+      "What eval metrics did you get on this?",
+      "What was the hardest robotics bug you fixed?",
+      "Why 100% local VLMs instead of cloud?",
+    ];
+  }
+  if (ctx.includes("gab.os")) {
+    return [
+      "How does the Vector RAG pipeline work?",
+      "How do you test against hallucinations?",
+      "How does Gab.AI open & highlight windows?",
+    ];
+  }
+  if (ctx.includes("wearit")) {
+    return [
+      "Explain the 3-tier AI fallback chain",
+      "Why React Native and Expo for this?",
+    ];
+  }
+  if (ctx.includes("cvs")) {
+    return [
+      "Tell me about your Dev Lead release",
+      "What was the Spring Data JPA bug you fixed?",
+      "How did you mentor other engineers?",
+    ];
+  }
+  return DEFAULT_PROMPTS;
+}
 
 /**
  * TODO (React Lesson 3): Controlled Form + Async Fetch + Live AI UI-Action Dispatch!
@@ -50,7 +85,7 @@ const QUICK_PROMPTS = [
  *    - `.gabai-messages` mapping `messages` into `.gabai-bubble ${m.role}` (with `.gabai-citations` pills if `m.citations?.length`)
  *    - `<form className="gabai-form" onSubmit={handleSubmit}>` with controlled `.gabai-input` + `.gabai-send` button
  */
-export function GabAIChat({ onAction }: GabAIChatProps) {
+export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([{ role: "assistant", text: "Hey! I'm Gab.AI ✨ Ask me about Gabby's projects, resume, or AI work!" }])
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<"idle" | "thinking" | "speaking">("idle")
@@ -67,7 +102,11 @@ export function GabAIChat({ onAction }: GabAIChatProps) {
     setInput("");
     setStatus("thinking");
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: trim }) });
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: trim, ui_context: pinnedContext ?? "" }),
+      });
       const data: AgentReply = await res.json();
       setMessages((prev) => [...prev, { role: "assistant", text: data.reply, citations: data.citations }]);
       data.ui_actions.forEach((action) => onAction(action));
@@ -79,7 +118,7 @@ export function GabAIChat({ onAction }: GabAIChatProps) {
 
     } catch (error) {
       setStatus("idle");
-      setMessages([...messages, { role: "assistant", text: "Issues responding", citations: [] }]);
+      setMessages((prev) => [...prev, { role: "assistant", text: "Issues responding", citations: [] }]);
 
     }
 
@@ -109,7 +148,7 @@ export function GabAIChat({ onAction }: GabAIChatProps) {
         </span>
       </div>
       <div className="gabai-prompts">
-        {QUICK_PROMPTS.map((prompt) => {
+        {getSuggestedPrompts(pinnedContext).map((prompt) => {
           return <button key={prompt} className="gabai-chip" onClick={() => sendMessage(prompt)}>{prompt}</button>
         })}
       </div>
@@ -127,6 +166,14 @@ export function GabAIChat({ onAction }: GabAIChatProps) {
           </div>
         ))}
       </div>
+      {pinnedContext && (
+        <div className="context-chip">
+          <span>📌 {pinnedContext}</span>
+          <button type="button" onClick={onClearContext} title="Clear context">
+            ×
+          </button>
+        </div>
+      )}
       <form className="gabai-form" onSubmit={handleSubmit}>
         <input className="gabai-input" type="text" placeholder={isListening ? "Listening... speak now 🎤" : "Ask Gab.AI anything..."} value={input} onChange={(e) => {
           setInput(e.target.value)

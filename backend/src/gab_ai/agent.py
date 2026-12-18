@@ -55,18 +55,20 @@ class GabAIAgent:
         self.api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.model_name = os.getenv("GAB_AI_MODEL", "gemini-3.5-flash-lite")
         
-    def answer(self, message: str) -> AgentReply:
-        chunks = self.retriever.search(message, top_k=3)
+    def answer(self, message: str, ui_context: str = "") -> AgentReply:
+        search_query = f"{ui_context} {message}".strip()
+        chunks = self.retriever.search(search_query, top_k=3)
         if self.api_key:
-            return self._call_gemini(message, chunks)
+            return self._call_gemini(message, chunks, ui_context=ui_context)
         return self._local_fallback(message, chunks)
 
 
-    def _call_gemini(self, message: str, chunks: list[Chunk]) -> AgentReply:
+    def _call_gemini(self, message: str, chunks: list[Chunk], ui_context: str = "") -> AgentReply:
         """Assemble grounded context from `chunks` and request a structured `AgentReply` from Gemini."""
         context = "\n\n---\n\n".join(f"[{chunk.source}]\n{chunk.text}" for chunk in chunks)
+        viewing_line = f"Currently Viewing in GAB.OS: {ui_context}\n" if ui_context else ""
 
-        prompt = f"Portfolio Context:\n{context}\nQuestion:{message}"
+        prompt = f"Portfolio Context:\n{context}\n\n{viewing_line}Question: {message}"
         client = genai.Client(api_key=self.api_key)
         response = client.models.generate_content(model=self.model_name, contents=prompt, config= types.GenerateContentConfig(system_instruction= SYSTEM_PROMPT, response_mime_type="application/json", temperature=.3, response_schema=AgentReply))
 

@@ -31,6 +31,7 @@ agent = GabAIAgent(retriever=retriever)
 
 class ChatRequest(BaseModel):
     message: str
+    ui_context: str = ""
 
 
 @app.get("/api/health")
@@ -45,4 +46,4 @@ def health() -> dict[str, object]:
 
 @app.post("/api/chat", response_model=AgentReply)
 def chat(req: ChatRequest) -> AgentReply:
-    return agent.answer(req.message)
+    return agent.answer(req.message, ui_context=req.ui_context)

@@ -5,17 +5,31 @@ import { GabAIChat } from "./GabAIChat";
 interface WindowContentProps {
   windowId: WindowId;
   highlighted?: string;
+  pinnedContext?: string | null;
+  onPinContext?: (context: string | null) => void;
   onAction: (action: WindowAction) => void;
 }
 
 /** Recruiter-ready portfolio views powered by Gabby's real resume & projects. */
-export function WindowContent({ windowId, highlighted, onAction }: WindowContentProps) {
+export function WindowContent({
+  windowId,
+  highlighted,
+  pinnedContext,
+  onPinContext,
+  onAction,
+}: WindowContentProps) {
   const [copied, setCopied] = useState(false);
   const [showSheet, setShowSheet] = useState(false);
 
   switch (windowId) {
     case "gab_ai":
-      return <GabAIChat onAction={onAction} />;
+      return (
+        <GabAIChat
+          onAction={onAction}
+          pinnedContext={pinnedContext ?? null}
+          onClearContext={() => onPinContext?.(null)}
+        />
+      );
 
     case "projects":
       return (
@@ -23,14 +37,23 @@ export function WindowContent({ windowId, highlighted, onAction }: WindowContent
           <div className={`section-card ${highlighted === "findbot" ? "highlighted" : ""}`}>
             <div className="card-head">
               <h3>FindBot — 100% Local Visual Search Robot</h3>
-              <a
-                href="https://github.com/GabrielleHandy/findbot"
-                target="_blank"
-                rel="noreferrer"
-                className="action-link"
-              >
-                GitHub ↗
-              </a>
+              <div style={{ display: "flex", gap: "0.35rem" }}>
+                <button
+                  type="button"
+                  className="action-link"
+                  onClick={() => onPinContext?.("Project: FindBot (100% Local Visual Search Robot)")}
+                >
+                  Ask Gab.AI ✦
+                </button>
+                <a
+                  href="https://github.com/GabrielleHandy/findbot"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="action-link"
+                >
+                  GitHub ↗
+                </a>
+              </div>
             </div>
             <p className="card-copy">
               Privacy-first indoor search rover with MuJoCo 3D sim, FastAPI/WebSockets PWA, local VLMs
@@ -47,6 +70,13 @@ export function WindowContent({ windowId, highlighted, onAction }: WindowContent
           <div className={`section-card ${highlighted === "gab_ai" ? "highlighted" : ""}`}>
             <div className="card-head">
               <h3>GAB.OS / Gab.AI — Interactive AI Portfolio OS</h3>
+              <button
+                type="button"
+                className="action-link"
+                onClick={() => onPinContext?.("Project: GAB.OS / Gab.AI Interactive Portfolio OS")}
+              >
+                Ask Gab.AI ✦
+              </button>
             </div>
             <p className="card-copy">
               This desktop! Vector RAG (<code>gemini-embedding-001</code> + cosine similarity), Gemini
@@ -63,6 +93,13 @@ export function WindowContent({ windowId, highlighted, onAction }: WindowContent
           <div className={`section-card ${highlighted === "wearit" ? "highlighted" : ""}`}>
             <div className="card-head">
               <h3>WearIt — AI Wardrobe App (React Native / Expo)</h3>
+              <button
+                type="button"
+                className="action-link"
+                onClick={() => onPinContext?.("Project: WearIt (React Native / Expo 3-Tier AI Fallback)")}
+              >
+                Ask Gab.AI ✦
+              </button>
             </div>
             <p className="card-copy">
               Cross-platform mobile app with a resilient 3-tier AI fallback chain (Claude Vision →
@@ -129,7 +166,16 @@ export function WindowContent({ windowId, highlighted, onAction }: WindowContent
       return (
         <>
           <div className={`section-card ${highlighted === "cvs" ? "highlighted" : ""}`}>
-            <h3>Software Engineer — CVS Health</h3>
+            <div className="card-head">
+              <h3>Software Engineer — CVS Health</h3>
+              <button
+                type="button"
+                className="action-link"
+                onClick={() => onPinContext?.("Work Experience: CVS Health Software Engineer")}
+              >
+                Ask Gab.AI ✦
+              </button>
+            </div>
             <p className="card-meta">Mar 2026 – Present · Remote</p>
             <ul className="resume-list">
               <li>Development Lead for November myEligibility &amp; File Manager production releases.</li>

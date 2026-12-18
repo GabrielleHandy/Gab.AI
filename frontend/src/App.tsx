@@ -20,6 +20,7 @@ export default function App() {
   const [isBooted, setIsBooted] = useState(false);
   const [state, dispatch] = useReducer(windowReducer, initialWindowState);
   const [isStartOpen, setIsStartOpen] = useState(false);
+  const [pinnedContext, setPinnedContext] = useState<string | null>(null);
   const avatarSrc = useAvatarFrame("idle");
   const isAiOpen = state.openWindows.includes("gab_ai");
   if (!isBooted) {
@@ -47,7 +48,16 @@ export default function App() {
         onFocus={() => dispatch({ type: "focus_window", window_id: id })}
         onClose={()=> dispatch({type:"close_window", window_id:id})}
         initialX={id === "gab_ai" ? Math.max(480, window.innerWidth - 620) : 8}
-      ><WindowContent windowId={id} highlighted={state.highlightedSection[id]} onAction={dispatch} /></RetroWindow>
+      ><WindowContent
+        windowId={id}
+        highlighted={state.highlightedSection[id]}
+        pinnedContext={pinnedContext}
+        onPinContext={(ctx) => {
+          setPinnedContext(ctx);
+          if (ctx) dispatch({ type: "open_window", window_id: "gab_ai" });
+        }}
+        onAction={dispatch}
+      /></RetroWindow>
       }
       }
         )}
