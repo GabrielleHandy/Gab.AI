@@ -21,44 +21,13 @@ interface GabAIChatProps {
   onClearContext: () => void;
 }
 
-const DEFAULT_PROMPTS = [
-  "Tell me about FindBot",
-  "How did you build GAB.OS?",
-  "Does Gabby have leadership experience?",
-];
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 
-function getSuggestedPrompts(pinnedContext: string | null): string[] {
-  if (!pinnedContext) return DEFAULT_PROMPTS;
-  const ctx = pinnedContext.toLowerCase();
-  if (ctx.includes("findbot")) {
-    return [
-      "What eval metrics did you get on this?",
-      "What was the hardest robotics bug you fixed?",
-      "Why 100% local VLMs instead of cloud?",
-    ];
-  }
-  if (ctx.includes("gab.os")) {
-    return [
-      "How does the Vector RAG pipeline work?",
-      "How do you test against hallucinations?",
-      "How does Gab.AI open & highlight windows?",
-    ];
-  }
-  if (ctx.includes("wearit")) {
-    return [
-      "Explain the 3-tier AI fallback chain",
-      "Why React Native and Expo for this?",
-    ];
-  }
-  if (ctx.includes("cvs")) {
-    return [
-      "Tell me about your Dev Lead release",
-      "What was the Spring Data JPA bug you fixed?",
-      "How did you mentor other engineers?",
-    ];
-  }
-  return DEFAULT_PROMPTS;
-}
+const QUICK_PROMPTS = [
+  "Tell me about FindBot",
+  "Does Gabby have leadership experience?",
+  "What did she build at CVS Health?",
+];
 
 /**
  * TODO (React Lesson 3): Controlled Form + Async Fetch + Live AI UI-Action Dispatch!
@@ -102,7 +71,7 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
     setInput("");
     setStatus("thinking");
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch(`${API_BASE}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trim, ui_context: pinnedContext ?? "" }),
@@ -148,7 +117,7 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
         </span>
       </div>
       <div className="gabai-prompts">
-        {getSuggestedPrompts(pinnedContext).map((prompt) => {
+        {QUICK_PROMPTS.map((prompt) => {
           return <button key={prompt} className="gabai-chip" onClick={() => sendMessage(prompt)}>{prompt}</button>
         })}
       </div>

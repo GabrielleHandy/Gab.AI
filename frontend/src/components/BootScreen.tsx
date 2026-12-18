@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { playKeyTick, playWakeChime, unlockAudio } from "../utils/sounds";
+import { playWakeChime, unlockAudio } from "../utils/sounds";
 
 interface BootScreenProps {
   onComplete: () => void;
@@ -51,8 +51,8 @@ export function BootScreen({ onComplete }: BootScreenProps) {
   // Still typing this line → reveal 1 more character every 35ms
   if (charCount < currentLine.length) {
     const timer = setTimeout(() => {
-      playKeyTick()
-      setCharCount((c) => c + 1)}, 35);
+      setCharCount((c) => c + 1);
+    }, 35);
     return () => clearTimeout(timer);
   }
 

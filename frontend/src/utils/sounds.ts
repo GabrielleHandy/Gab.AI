@@ -19,37 +19,6 @@ export function unlockAudio(): void {
   }
 }
 
-/** Cyber-terminal data chirp (bandpass-filtered pitch-drop pulse + tiny click transient). */
-export function playKeyTick(): void {
-  const ctx = getCtx();
-  if (!ctx || ctx.state !== "running") return;
-
-  const now = ctx.currentTime;
-
-  // 1. High-tech pitch-drop data chirp
-  const osc = ctx.createOscillator();
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
-
-  const startFreq = 1650 + Math.random() * 550;
-  osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(startFreq, now);
-  osc.frequency.exponentialRampToValueAtTime(startFreq * 0.45, now + 0.022);
-
-  filter.type = "bandpass";
-  filter.frequency.setValueAtTime(2200, now);
-  filter.Q.setValueAtTime(2.0, now);
-
-  gain.gain.setValueAtTime(0.18, now);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
-
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.035);
-}
-
 /** Dreamy Y2K / Cyber-Chrome OS wake-up chime (shimmering Cmaj7 arpeggio). */
 export function playWakeChime(): void {
   const ctx = getCtx();
