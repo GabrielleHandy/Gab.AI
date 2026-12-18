@@ -868,6 +868,17 @@ body,
   box-shadow: 0 0 12px var(--neon-magenta);
 }
 
+.online-dot.offline {
+  background: #ff5c7a;
+  box-shadow: 0 0 10px rgba(255, 92, 122, 0.7);
+}
+
+.hologram-avatar.offline {
+  filter: grayscale(0.75) brightness(0.75);
+  border-color: rgba(255, 92, 122, 0.55);
+  box-shadow: 0 0 14px rgba(255, 92, 122, 0.35);
+}
+
 .hologram-avatar.thinking {
   border-color: var(--electric-cyan);
   box-shadow: 0 0 28px rgba(56, 242, 255, 0.75), 0 0 46px rgba(255, 62, 165, 0.45);

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { WindowAction } from "../types/os";
 import { useAvatarFrame } from "../hooks/useAvatarFrame";
 import { useVoiceInput } from "../hooks/useVoiceInput";
@@ -57,8 +57,23 @@ const QUICK_PROMPTS = [
 export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([{ role: "assistant", text: "Hey! I'm Gab.AI ✨ Ask me about Gabby's projects, resume, or AI work!" }])
   const [input, setInput] = useState("");
-  const [status, setStatus] = useState<"idle" | "thinking" | "speaking">("idle")
+  const [status, setStatus] = useState<"idle" | "thinking" | "speaking">("idle");
+  const [isOnline, setIsOnline] = useState<boolean | null>(null);
   const avatarSrc = useAvatarFrame(status);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE}/api/health`)
+      .then((res) => {
+        if (!cancelled) setIsOnline(res.ok);
+      })
+      .catch(() => {
+        if (!cancelled) setIsOnline(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const { isSupported, isListening, startListening } = useVoiceInput((spoken) => {
     void sendMessage(spoken);
   });
@@ -76,7 +91,9 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trim, ui_context: pinnedContext ?? "" }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: AgentReply = await res.json();
+      setIsOnline(true);
       setMessages((prev) => [...prev, { role: "assistant", text: data.reply, citations: data.citations }]);
       data.ui_actions.forEach((action) => onAction(action));
 
@@ -87,7 +104,11 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
 
     } catch (error) {
       setStatus("idle");
-      setMessages((prev) => [...prev, { role: "assistant", text: "Issues responding", citations: [] }]);
+      setIsOnline(false);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", text: "I'm currently offline — feel free to browse Gabrielle's Projects, Resume, and Contact tabs!", citations: [] },
+      ]);
 
     }
 
@@ -98,6 +119,26 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
     void sendMessage(input);
   }
 
+  const statusLabel =
+    isOnline === false
+      ? "OFFLINE"
+      : isOnline === null
+        ? "CONNECTING"
+        : isListening
+          ? "LISTENING"
+          : status === "idle"
+            ? "ONLINE"
+            : status.toUpperCase();
+
+  const dotClass =
+    isOnline === false
+      ? "offline"
+      : isOnline === null
+        ? "thinking"
+        : isListening
+          ? "listening"
+          : status;
+
   return (
     <div className="gabai-shell">
       <div className="gabai-header">
@@ -105,15 +146,13 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
           src={avatarSrc}
           width={56}
           height={56}
-          className={`hologram-avatar ${isListening ? "listening" : status}`}
+          className={`hologram-avatar ${dotClass}`}
         />
         <div className="gabai-title-row">
           <span className="gabai-name">GAB.AI</span>
           <span className="gabai-slash">//</span>
-          <span className="gabai-status">
-            {isListening ? "LISTENING" : status === "idle" ? "ONLINE" : status.toUpperCase()}
-          </span>
-          <span className={`online-dot ${isListening ? "listening" : status}`} />
+          <span className="gabai-status">{statusLabel}</span>
+          <span className={`online-dot ${dotClass}`} />
           {isListening && (
             <span className="voice-wave">
               <span /><span /><span />
