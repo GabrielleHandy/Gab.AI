@@ -63,15 +63,24 @@ export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChat
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${API_BASE}/api/health`)
-      .then((res) => {
-        if (!cancelled) setIsOnline(res.ok);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+
+    fetch(`${API_BASE}/api/health`, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { ok?: boolean };
+        if (!cancelled) setIsOnline(Boolean(data?.ok));
       })
       .catch(() => {
         if (!cancelled) setIsOnline(false);
-      });
+      })
+      .finally(() => clearTimeout(timer));
+
     return () => {
       cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, []);
   const { isSupported, isListening, startListening } = useVoiceInput((spoken) => {
