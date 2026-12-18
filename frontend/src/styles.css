@@ -265,21 +265,58 @@ body,
 }
 
 .boot-skip {
+  position: relative;
+  overflow: hidden;
   z-index: 2;
-  padding: 0.5rem 1.2rem;
-  border-radius: 999px;
-  border: 1px solid var(--rose-border);
-  background: rgba(255, 62, 165, 0.14);
-  color: var(--rose-chrome);
+  padding: 0.62rem 1.65rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: linear-gradient(
+    180deg,
+    #fff7fb 0%,
+    #f5bdd5 32%,
+    #c66d98 52%,
+    #f3b8d0 78%,
+    #ffeaf4 100%
+  );
+  color: #1a0624;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   cursor: pointer;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 22px rgba(255, 62, 165, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.6);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.boot-skip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transform: skewX(-24deg);
+  animation: chromeSweep 3.2s ease-in-out infinite;
+}
+
+@keyframes chromeSweep {
+  0%, 60% { left: -75%; }
+  100% { left: 135%; }
 }
 
 .boot-skip:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 18px rgba(255, 62, 165, 0.45);
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 28px rgba(56, 242, 255, 0.6),
+    0 0 38px rgba(255, 62, 165, 0.65);
 }
 
 .boot-screen.boot-exiting {

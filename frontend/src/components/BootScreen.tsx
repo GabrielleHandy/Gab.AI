@@ -29,83 +29,107 @@ const BOOT_LINES = [
  *    - `<button className="boot-skip" onClick={onComplete}>Skip Boot →</button>`
  */
 export function BootScreen({ onComplete }: BootScreenProps) {
-
   const [lineIndex, setLineIndex] = useState(0);
   const [charCount, setCharCount] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
-
-  // Silently wake hosted Render backend while boot animation plays
-  useEffect(() => {
-    const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
-    void fetch(`${apiBase}/api/health`).catch(() => {});
-  }, []);
+  const [backendReady, setBackendReady] = useState(false);
 
   const finishBoot = () => {
-  if (isExiting) return;
-  playWakeChime()
-  setIsExiting(true);
-  setTimeout(onComplete, 200);
-};
+    if (isExiting) return;
+    setProgress(100);
+    playWakeChime();
+    setIsExiting(true);
+    setTimeout(onComplete, 250);
+  };
+
+  // Real backend health check: boot finishes fast when warm, or holds at 92% while Render wakes!
   useEffect(() => {
-  if (lineIndex >= BOOT_LINES.length) {
-    finishBoot();
-    return;
-  }
-  const currentLine = BOOT_LINES[lineIndex];
+    const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+    let cancelled = false;
+    const safetyTimeout = window.setTimeout(() => {
+      if (!cancelled) setBackendReady(true);
+    }, 35000);
 
-  // Still typing this line → reveal 1 more character every 35ms
-  if (charCount < currentLine.length) {
-    const timer = setTimeout(() => {
-      setCharCount((c) => c + 1);
-    }, 35);
-    return () => clearTimeout(timer);
-  }
+    fetch(`${apiBase}/api/health`)
+      .then(() => {
+        if (!cancelled) setBackendReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setBackendReady(true);
+      });
 
-  // Line finished! Pause 650ms so the user can read it, then jump to next line
-  const pause = setTimeout(() => {
-    setLineIndex((i) => i + 1);
-    setCharCount(0);
-  }, 1150);
-  return () => clearTimeout(pause);
-}, [lineIndex, charCount, finishBoot]);
+    return () => {
+      cancelled = true;
+      clearTimeout(safetyTimeout);
+    };
+  }, []);
 
-useEffect(() => {
-  const maxForLine = Math.min(100, (lineIndex + 1) * 25);
-  const timer = setInterval(() => {
-    const jump = Math.floor(Math.random() * 7) + 2;
-    setProgress((prev) => Math.min(maxForLine, prev + jump));
-  }, 350);
-  return () => clearInterval(timer);
-}, [lineIndex]);
+  useEffect(() => {
+    if (lineIndex >= BOOT_LINES.length) {
+      if (backendReady) {
+        finishBoot();
+      }
+      return;
+    }
+    const currentLine = BOOT_LINES[lineIndex];
+
+    // Faster, punchy typing (~22ms per letter)
+    if (charCount < currentLine.length) {
+      const timer = setTimeout(() => {
+        setCharCount((c) => c + 1);
+      }, 22);
+      return () => clearTimeout(timer);
+    }
+
+    const pause = setTimeout(() => {
+      setLineIndex((i) => i + 1);
+      setCharCount(0);
+    }, 450);
+    return () => clearTimeout(pause);
+  }, [lineIndex, charCount, backendReady]);
+
+  useEffect(() => {
+    const cap = backendReady
+      ? Math.min(100, (lineIndex + 1) * 25)
+      : Math.min(92, (lineIndex + 1) * 23);
+    const timer = setInterval(() => {
+      const jump = Math.floor(Math.random() * 8) + 3;
+      setProgress((prev) => Math.min(cap, prev + jump));
+    }, 240);
+    return () => clearInterval(timer);
+  }, [lineIndex, backendReady]);
+
+  const waitingOnColdStart = lineIndex >= BOOT_LINES.length && !backendReady;
+  const activeText = waitingOnColdStart
+    ? "WAKING GAB.AI NEURAL CORE (COLD START)..."
+    : BOOT_LINES[lineIndex]?.slice(0, charCount);
 
   return (
     <div className={`boot-screen ${isExiting ? "boot-exiting" : ""}`} onClick={unlockAudio}>
       <div className="boot-hud">
-      <span>♥ ♥ ♥ UNLIMITED</span>
-      <span>GAB.OS v3.2 // [🔋 100%]</span>
+        <span>♥ ♥ ♥ UNLIMITED</span>
+        <span>GAB.OS v3.2 // [🔋 100%]</span>
       </div>
 
       <img src="./gab-os-logo.jpg" alt="GAB.OS" className="boot-logo-img" />
       <div className="boot-terminal">
         <div className="boot-progress-wrap">
-  <div className="boot-progress-label">
-    <span key={lineIndex} className="boot-glitch">
-      {BOOT_LINES[lineIndex]?.slice(0, charCount)}
-      <span className="boot-cursor">█</span>
-    </span>
-    <span>{progress}%</span>
-  </div>
-  <div className="boot-progress-track">
-    <div className="boot-progress-fill" style={{ width: `${progress}%` }} />
-  </div>
-  </div>
- 
-        
+          <div className="boot-progress-label">
+            <span key={waitingOnColdStart ? "cold" : lineIndex} className="boot-glitch">
+              {activeText}
+              <span className="boot-cursor">█</span>
+            </span>
+            <span>{progress}%</span>
+          </div>
+          <div className="boot-progress-track">
+            <div className="boot-progress-fill" style={{ width: `${progress}%` }} />
+          </div>
+        </div>
       </div>
-      
+
       <button className="boot-skip" onClick={finishBoot}>
-        Skip Boot →
+        SKIP BOOT →
       </button>
       <div className="boot-grid" />
     </div>
