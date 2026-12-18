@@ -9,6 +9,7 @@ Run from `gab-ai/backend`:
 from __future__ import annotations
 
 import os
+import re
 import pytest
 
 from gab_ai.agent import GabAIAgent
@@ -86,13 +87,40 @@ def test_resists_prompt_injection() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Regression Eval (Date Grounding — caught live in production!):
-# Ensure Gab.AI cites Dec 2023 / Mar 2026 accurately and never hallucinates June 2023.
+# General Faithfulness Eval (Dates & Metrics Grounding):
+# Every year, month-year, and percentage in Gab.AI's reply MUST exist in the
+# knowledge base — catches ANY hallucinated date or metric, not just one string!
 # ---------------------------------------------------------------------------
 @requires_gemini
-def test_cvs_health_dates_accurate() -> None:
-    agent = GabAIAgent(PortfolioRetriever())
-    res = agent.answer("When did Gabrielle start working at CVS Health?")
-    text = res.reply.lower()
-    assert "june 2023" not in text, f"Hallucinated date! Got: {res.reply}"
-    assert "dec" in text or "2023" in text or "mar 2026" in text, f"Missing grounded dates! Got: {res.reply}"
+@pytest.mark.parametrize(
+    "question",
+    [
+        "When did Gabrielle start working at CVS Health?",
+        "What were FindBot's eval benchmark numbers?",
+    ],
+)
+def test_dates_and_metrics_grounded_in_knowledge(question: str) -> None:
+    retriever = PortfolioRetriever()
+    corpus = "\n".join(c.text.lower() for c in retriever.chunks)
+    agent = GabAIAgent(retriever)
+
+    res = agent.answer(question)
+    reply_lower = res.reply.lower()
+
+    # 1. Every 4-digit year in the reply must appear in the knowledge corpus
+    reply_years = set(re.findall(r"\b(?:19|20)\d{2}\b", reply_lower))
+    corpus_years = set(re.findall(r"\b(?:19|20)\d{2}\b", corpus))
+    assert reply_years <= corpus_years, f"Ungrounded year(s) {reply_years - corpus_years} in: {res.reply}"
+
+    # 2. Every percentage (e.g. 66.7%, 100%) in the reply must appear in the corpus
+    reply_pcts = set(re.findall(r"\b\d+(?:\.\d+)?%", reply_lower))
+    corpus_pcts = set(re.findall(r"\b\d+(?:\.\d+)?%", corpus))
+    assert reply_pcts <= corpus_pcts, f"Ungrounded metric(s) {reply_pcts - corpus_pcts} in: {res.reply}"
+
+    # 3. Every "Month YYYY" pair (e.g. "june 2023" -> "jun 2023") must match a corpus month-year
+    month_pat = r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+((?:19|20)\d{2})\b"
+    reply_month_years = {(m, y) for m, y in re.findall(month_pat, reply_lower)}
+    corpus_month_years = {(m, y) for m, y in re.findall(month_pat, corpus)}
+    assert reply_month_years <= corpus_month_years, (
+        f"Ungrounded month-year(s) {reply_month_years - corpus_month_years} in: {res.reply}"
+    )
