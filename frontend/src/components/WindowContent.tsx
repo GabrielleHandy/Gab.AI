@@ -57,6 +57,14 @@ export function WindowContent({
               </p>
               <div className="pill-row">
                 <a
+                  href="https://gabriellehandy.github.io/findbot/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tech-pill pill-link"
+                >
+                  Live Replay ↗
+                </a>
+                <a
                   href="https://github.com/GabrielleHandy/findbot"
                   target="_blank"
                   rel="noreferrer"
