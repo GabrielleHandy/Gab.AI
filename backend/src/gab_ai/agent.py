@@ -26,7 +26,7 @@ class UIAction(BaseModel):
     window_id: WindowId
     section: str = Field(
         default="",
-        description="Optional section/project id to highlight (e.g. 'findbot', 'ai_tutor', 'benchmarks').",
+        description="Optional section/project id to highlight (e.g. 'findbot', 'gab_ai', 'wearit', 'cvs').",
     )
 
 

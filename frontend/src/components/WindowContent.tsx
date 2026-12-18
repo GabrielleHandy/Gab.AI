@@ -148,19 +148,6 @@ export function WindowContent({
             </div>
           ),
         },
-        {
-          id: "ai_tutor",
-          node: (
-            <div key="ai_tutor" className={`section-card ${highlighted === "ai_tutor" ? "highlighted" : ""}`}>
-              <div className="card-head">
-                <h3>AI Tutor (In Progress)</h3>
-              </div>
-              <p className="card-copy">
-                Interactive AI learning companion currently in development.
-              </p>
-            </div>
-          ),
-        },
       ];
 
       const ordered = highlighted
