@@ -34,111 +34,133 @@ export function WindowContent({
         />
       );
 
-    case "projects":
-      return (
-        <>
-          <div className={`section-card ${highlighted === "findbot" ? "highlighted" : ""}`}>
-            <div className="card-head">
-              <h3>FindBot — 100% Local Visual Search Robot</h3>
-              <button
-                type="button"
-                className="action-link"
-                onClick={() => onPinContext?.("Project: FindBot (100% Local Visual Search Robot)")}
-              >
-                Ask Gab.AI ✦
-              </button>
+    case "projects": {
+      const projectCards = [
+        {
+          id: "findbot",
+          node: (
+            <div key="findbot" className={`section-card ${highlighted === "findbot" ? "highlighted" : ""}`}>
+              <div className="card-head">
+                <h3>FindBot — 100% Local Visual Search Robot</h3>
+                <button
+                  type="button"
+                  className="action-link"
+                  onClick={() => onPinContext?.("Project: FindBot (100% Local Visual Search Robot)")}
+                >
+                  Ask Gab.AI ✦
+                </button>
+              </div>
+              <p className="card-copy">
+                Privacy-first indoor search rover with MuJoCo 3D sim, FastAPI/WebSockets PWA, local VLMs
+                (Qwen2.5-VL / Qwen3.6-35B), human-in-the-loop refinement, and an automated eval harness
+                (<strong>66.7% strict success / 100% visual find rate</strong>).
+              </p>
+              <div className="pill-row">
+                <a
+                  href="https://github.com/GabrielleHandy/findbot"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tech-pill pill-link"
+                >
+                  GitHub ↗
+                </a>
+                <a
+                  href="https://github.com/GabrielleHandy/findbot/blob/main/evals/EXPERIMENT_LOG.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tech-pill pill-link"
+                >
+                  Eval Log ↗
+                </a>
+                {["Python", "MuJoCo", "FastAPI", "Local VLMs"].map((t) => (
+                  <span key={t} className="tech-pill">{t}</span>
+                ))}
+              </div>
             </div>
-            <p className="card-copy">
-              Privacy-first indoor search rover with MuJoCo 3D sim, FastAPI/WebSockets PWA, local VLMs
-              (Qwen2.5-VL / Qwen3.6-35B), human-in-the-loop refinement, and an automated eval harness
-              (<strong>66.7% strict success / 100% visual find rate</strong>).
-            </p>
-            <div className="pill-row">
-              <a
-                href="https://github.com/GabrielleHandy/findbot"
-                target="_blank"
-                rel="noreferrer"
-                className="tech-pill pill-link"
-              >
-                GitHub ↗
-              </a>
-              <a
-                href="https://github.com/GabrielleHandy/findbot/blob/main/evals/EXPERIMENT_LOG.md"
-                target="_blank"
-                rel="noreferrer"
-                className="tech-pill pill-link"
-              >
-                Eval Log ↗
-              </a>
-              {["Python", "MuJoCo", "FastAPI", "Local VLMs"].map((t) => (
-                <span key={t} className="tech-pill">{t}</span>
-              ))}
+          ),
+        },
+        {
+          id: "gab_ai",
+          node: (
+            <div key="gab_ai" className={`section-card ${highlighted === "gab_ai" ? "highlighted" : ""}`}>
+              <div className="card-head">
+                <h3>GAB.OS / Gab.AI — Interactive AI Portfolio OS</h3>
+                <button
+                  type="button"
+                  className="action-link"
+                  onClick={() => onPinContext?.("Project: GAB.OS / Gab.AI Interactive Portfolio OS")}
+                >
+                  Ask Gab.AI ✦
+                </button>
+              </div>
+              <p className="card-copy">
+                This desktop! Vector RAG (<code>gemini-embedding-001</code> + cosine similarity), Gemini
+                structured UI tool-calling, custom React hooks for blinking/talking hologram &amp; voice
+                input, and automated <code>pytest</code> hallucination/prompt-injection evals.
+              </p>
+              <div className="pill-row">
+                <a
+                  href="https://github.com/GabrielleHandy/Gab.AI"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tech-pill pill-link"
+                >
+                  GitHub ↗
+                </a>
+                {["React", "TypeScript", "Vector RAG", "Gemini API", "pytest"].map((t) => (
+                  <span key={t} className="tech-pill">{t}</span>
+                ))}
+              </div>
             </div>
-          </div>
+          ),
+        },
+        {
+          id: "wearit",
+          node: (
+            <div key="wearit" className={`section-card ${highlighted === "wearit" ? "highlighted" : ""}`}>
+              <div className="card-head">
+                <h3>WearIt — AI Wardrobe App (React Native / Expo)</h3>
+                <button
+                  type="button"
+                  className="action-link"
+                  onClick={() => onPinContext?.("Project: WearIt (React Native / Expo 3-Tier AI Fallback)")}
+                >
+                  Ask Gab.AI ✦
+                </button>
+              </div>
+              <p className="card-copy">
+                Cross-platform mobile app with a resilient 3-tier AI fallback chain (Claude Vision →
+                Claude Text → on-device Gemma) for reliable styling recommendations.
+              </p>
+              <div className="pill-row">
+                {["React Native", "Expo", "Claude API", "Gemma", "3-Tier Fallback"].map((t) => (
+                  <span key={t} className="tech-pill">{t}</span>
+                ))}
+              </div>
+            </div>
+          ),
+        },
+        {
+          id: "ai_tutor",
+          node: (
+            <div key="ai_tutor" className={`section-card ${highlighted === "ai_tutor" ? "highlighted" : ""}`}>
+              <div className="card-head">
+                <h3>AI Tutor (In Progress)</h3>
+              </div>
+              <p className="card-copy">
+                Interactive AI learning companion currently in development.
+              </p>
+            </div>
+          ),
+        },
+      ];
 
-          <div className={`section-card ${highlighted === "gab_ai" ? "highlighted" : ""}`}>
-            <div className="card-head">
-              <h3>GAB.OS / Gab.AI — Interactive AI Portfolio OS</h3>
-              <button
-                type="button"
-                className="action-link"
-                onClick={() => onPinContext?.("Project: GAB.OS / Gab.AI Interactive Portfolio OS")}
-              >
-                Ask Gab.AI ✦
-              </button>
-            </div>
-            <p className="card-copy">
-              This desktop! Vector RAG (<code>gemini-embedding-001</code> + cosine similarity), Gemini
-              structured UI tool-calling, custom React hooks for blinking/talking hologram &amp; voice
-              input, and automated <code>pytest</code> hallucination/prompt-injection evals.
-            </p>
-            <div className="pill-row">
-              <a
-                href="https://github.com/GabrielleHandy/Gab.AI"
-                target="_blank"
-                rel="noreferrer"
-                className="tech-pill pill-link"
-              >
-                GitHub ↗
-              </a>
-              {["React", "TypeScript", "Vector RAG", "Gemini API", "pytest"].map((t) => (
-                <span key={t} className="tech-pill">{t}</span>
-              ))}
-            </div>
-          </div>
+      const ordered = highlighted
+        ? [...projectCards.filter((c) => c.id === highlighted), ...projectCards.filter((c) => c.id !== highlighted)]
+        : projectCards;
 
-          <div className={`section-card ${highlighted === "wearit" ? "highlighted" : ""}`}>
-            <div className="card-head">
-              <h3>WearIt — AI Wardrobe App (React Native / Expo)</h3>
-              <button
-                type="button"
-                className="action-link"
-                onClick={() => onPinContext?.("Project: WearIt (React Native / Expo 3-Tier AI Fallback)")}
-              >
-                Ask Gab.AI ✦
-              </button>
-            </div>
-            <p className="card-copy">
-              Cross-platform mobile app with a resilient 3-tier AI fallback chain (Claude Vision →
-              Claude Text → on-device Gemma) for reliable styling recommendations.
-            </p>
-            <div className="pill-row">
-              {["React Native", "Expo", "Claude API", "Gemma", "3-Tier Fallback"].map((t) => (
-                <span key={t} className="tech-pill">{t}</span>
-              ))}
-            </div>
-          </div>
-
-          <div className={`section-card ${highlighted === "ai_tutor" ? "highlighted" : ""}`}>
-            <div className="card-head">
-              <h3>AI Tutor (In Progress)</h3>
-            </div>
-            <p className="card-copy">
-              Interactive AI learning companion currently in development.
-            </p>
-          </div>
-        </>
-      );
+      return <>{ordered.map((c) => c.node)}</>;
+    }
 
     case "about":
       return (
