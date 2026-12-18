@@ -5,6 +5,7 @@ import { GabAIChat } from "./GabAIChat";
 interface WindowContentProps {
   windowId: WindowId;
   highlighted?: string;
+  initialApiOnline?: boolean | null;
   pinnedContext?: string | null;
   onPinContext?: (context: string | null) => void;
   onAction: (action: WindowAction) => void;
@@ -14,6 +15,7 @@ interface WindowContentProps {
 export function WindowContent({
   windowId,
   highlighted,
+  initialApiOnline,
   pinnedContext,
   onPinContext,
   onAction,
@@ -26,6 +28,7 @@ export function WindowContent({
       return (
         <GabAIChat
           onAction={onAction}
+          initialApiOnline={initialApiOnline ?? null}
           pinnedContext={pinnedContext ?? null}
           onClearContext={() => onPinContext?.(null)}
         />

@@ -20,6 +20,7 @@ import { MobileShell } from "./components/MobileShell";
 export default function App() {
   // TODO (React Lesson 1): replace `true` with `useState(false)` and render <BootScreen /> first!
   const [isBooted, setIsBooted] = useState(false);
+  const [initialApiOnline, setInitialApiOnline] = useState<boolean | null>(null);
   const [state, dispatch] = useReducer(windowReducer, initialWindowState);
   const [isStartOpen, setIsStartOpen] = useState(false);
   const [pinnedContext, setPinnedContext] = useState<string | null>(null);
@@ -27,13 +28,21 @@ export default function App() {
   const isMobile = useIsMobile();
   const isAiOpen = state.openWindows.includes("gab_ai");
   if (!isBooted) {
-    return <BootScreen onComplete={() => setIsBooted(true)} />;
+    return (
+      <BootScreen
+        onComplete={(online) => {
+          setInitialApiOnline(online);
+          setIsBooted(true);
+        }}
+      />
+    );
   }
 
   if (isMobile) {
     return (
       <MobileShell
         state={state}
+        initialApiOnline={initialApiOnline}
         pinnedContext={pinnedContext}
         onPinContext={(ctx) => {
           setPinnedContext(ctx);
@@ -75,6 +84,7 @@ export default function App() {
       ><WindowContent
         windowId={id}
         highlighted={state.highlightedSection[id]}
+        initialApiOnline={initialApiOnline}
         pinnedContext={pinnedContext}
         onPinContext={(ctx) => {
           setPinnedContext(ctx);

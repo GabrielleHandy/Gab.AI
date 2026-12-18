@@ -17,6 +17,7 @@ interface AgentReply {
 
 interface GabAIChatProps {
   onAction: (action: WindowAction) => void;
+  initialApiOnline?: boolean | null;
   pinnedContext: string | null;
   onClearContext: () => void;
 }
@@ -54,11 +55,16 @@ const QUICK_PROMPTS = [
  *    - `.gabai-messages` mapping `messages` into `.gabai-bubble ${m.role}` (with `.gabai-citations` pills if `m.citations?.length`)
  *    - `<form className="gabai-form" onSubmit={handleSubmit}>` with controlled `.gabai-input` + `.gabai-send` button
  */
-export function GabAIChat({ onAction, pinnedContext, onClearContext }: GabAIChatProps) {
+export function GabAIChat({
+  onAction,
+  initialApiOnline = null,
+  pinnedContext,
+  onClearContext,
+}: GabAIChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([{ role: "assistant", text: "Hey! I'm Gab.AI ✨ Ask me about Gabby's projects, resume, or AI work!" }])
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<"idle" | "thinking" | "speaking">("idle");
-  const [isOnline, setIsOnline] = useState<boolean | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean | null>(initialApiOnline);
   const avatarSrc = useAvatarFrame(status);
 
   useEffect(() => {

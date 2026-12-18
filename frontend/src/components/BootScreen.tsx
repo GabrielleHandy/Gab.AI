@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { playWakeChime, unlockAudio } from "../utils/sounds";
 
 interface BootScreenProps {
-  onComplete: () => void;
+  onComplete: (apiOnline: boolean) => void;
 }
 
 const BOOT_LINES = [
@@ -34,13 +34,15 @@ export function BootScreen({ onComplete }: BootScreenProps) {
   const [progress, setProgress] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
   const [backendReady, setBackendReady] = useState(false);
+  const [apiOnline, setApiOnline] = useState(false);
 
-  const finishBoot = () => {
+  const finishBoot = (onlineOverride?: boolean) => {
     if (isExiting) return;
     setProgress(100);
     playWakeChime();
     setIsExiting(true);
-    setTimeout(onComplete, 250);
+    const finalOnline = onlineOverride ?? apiOnline;
+    setTimeout(() => onComplete(finalOnline), 250);
   };
 
   // Real backend health check: boot finishes fast when warm, or holds at 92% while Render wakes!
@@ -48,15 +50,26 @@ export function BootScreen({ onComplete }: BootScreenProps) {
     const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
     let cancelled = false;
     const safetyTimeout = window.setTimeout(() => {
-      if (!cancelled) setBackendReady(true);
+      if (!cancelled) {
+        setApiOnline(false);
+        setBackendReady(true);
+      }
     }, 35000);
 
     fetch(`${apiBase}/api/health`)
-      .then(() => {
-        if (!cancelled) setBackendReady(true);
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { ok?: boolean };
+        if (!cancelled) {
+          setApiOnline(Boolean(data?.ok));
+          setBackendReady(true);
+        }
       })
       .catch(() => {
-        if (!cancelled) setBackendReady(true);
+        if (!cancelled) {
+          setApiOnline(false);
+          setBackendReady(true);
+        }
       });
 
     return () => {
@@ -128,7 +141,7 @@ export function BootScreen({ onComplete }: BootScreenProps) {
         </div>
       </div>
 
-      <button className="boot-skip" onClick={finishBoot}>
+      <button className="boot-skip" onClick={() => finishBoot()}>
         SKIP BOOT →
       </button>
       <div className="boot-grid" />

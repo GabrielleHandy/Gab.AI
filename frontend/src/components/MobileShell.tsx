@@ -5,6 +5,7 @@ import { WindowContent } from "./WindowContent";
 
 interface MobileShellProps {
   state: WindowManagerState;
+  initialApiOnline: boolean | null;
   pinnedContext: string | null;
   onPinContext: (ctx: string | null) => void;
   onAction: (action: WindowAction) => void;
@@ -18,6 +19,7 @@ type ContentTabId = Exclude<WindowId, "gab_ai">;
 /** Hybrid Mobile OS: Option 3 Compowder Bottom Dock + Option 2 Split-Screen Gab.AI! */
 export function MobileShell({
   state,
+  initialApiOnline,
   pinnedContext,
   onPinContext,
   onAction,
@@ -99,6 +101,7 @@ export function MobileShell({
         <section className={`mobile-pane mobile-chat-pane ${isChatOpen ? "open" : "hidden"}`}>
           <WindowContent
             windowId="gab_ai"
+            initialApiOnline={initialApiOnline}
             pinnedContext={pinnedContext}
             onPinContext={handlePinContext}
             onAction={onAction}
