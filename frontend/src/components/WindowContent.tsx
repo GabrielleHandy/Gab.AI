@@ -199,6 +199,16 @@ export function WindowContent({
     case "resume":
       return (
         <>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <a
+              href="./Gabrielle_Handy_Resume.pdf"
+              download="Gabrielle_Handy_Resume.pdf"
+              className="action-link"
+            >
+              ⬇ Download PDF Resume
+            </a>
+          </div>
+
           <div className={`section-card ${highlighted === "cvs" ? "highlighted" : ""}`}>
             <div className="card-head">
               <h3>Software Engineer — CVS Health</h3>
