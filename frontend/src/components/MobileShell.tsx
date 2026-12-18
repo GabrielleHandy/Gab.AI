@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { DESKTOP_APPS, type WindowAction, type WindowId, type WindowManagerState } from "../types/os";
 import { useAvatarFrame } from "../hooks/useAvatarFrame";
 import { WindowContent } from "./WindowContent";
@@ -12,8 +13,9 @@ interface MobileShellProps {
 
 const LEFT_TABS: WindowId[] = ["projects", "about"];
 const RIGHT_TABS: WindowId[] = ["resume", "contact"];
+type ContentTabId = Exclude<WindowId, "gab_ai">;
 
-/** Option 3 — Compowder Bottom-Dock Mobile OS (<= 768px). */
+/** Hybrid Mobile OS: Option 3 Compowder Bottom Dock + Option 2 Split-Screen Gab.AI! */
 export function MobileShell({
   state,
   pinnedContext,
@@ -22,23 +24,35 @@ export function MobileShell({
   onReboot,
 }: MobileShellProps) {
   const avatarSrc = useAvatarFrame("idle");
-  const activeTab: WindowId = state.activeWindow ?? "projects";
-  const activeMeta = DESKTOP_APPS.find((a) => a.id === activeTab);
+  const [contentTab, setContentTab] = useState<ContentTabId>("projects");
+  const [isChatOpen, setIsChatOpen] = useState(true);
 
-  const selectTab = (id: WindowId) => {
+  // Sync top content pane whenever Gab.AI opens/highlights a non-chat window
+  const activeContentTab: ContentTabId =
+    state.activeWindow && state.activeWindow !== "gab_ai" ? state.activeWindow : contentTab;
+
+  const activeMeta = DESKTOP_APPS.find((a) => a.id === activeContentTab);
+
+  const selectContentTab = (id: ContentTabId) => {
+    setContentTab(id);
     onAction({ type: "open_window", window_id: id });
   };
 
-  const renderDockButton = (id: WindowId) => {
+  const handlePinContext = (ctx: string | null) => {
+    onPinContext(ctx);
+    if (ctx) setIsChatOpen(true);
+  };
+
+  const renderDockButton = (id: ContentTabId) => {
     const app = DESKTOP_APPS.find((a) => a.id === id);
     if (!app) return null;
-    const isActive = activeTab === id;
+    const isActive = activeContentTab === id;
     return (
       <button
         key={id}
         type="button"
         className={`mobile-dock-btn ${isActive ? "active" : ""}`}
-        onClick={() => selectTab(id)}
+        onClick={() => selectContentTab(id)}
       >
         <img src={app.icon} alt="" className="mobile-dock-icon" />
         <span>{app.label}</span>
@@ -69,29 +83,43 @@ export function MobileShell({
         </button>
       </header>
 
-      <section className="mobile-content">
-        <WindowContent
-          windowId={activeTab}
-          highlighted={state.highlightedSection[activeTab]}
-          pinnedContext={pinnedContext}
-          onPinContext={onPinContext}
-          onAction={onAction}
-        />
-      </section>
+      <div className={`mobile-split ${isChatOpen ? "with-chat" : "full-content"}`}>
+        {/* Top Pane: Active Portfolio Window */}
+        <section className="mobile-pane mobile-top-pane">
+          <WindowContent
+            windowId={activeContentTab}
+            highlighted={state.highlightedSection[activeContentTab]}
+            pinnedContext={pinnedContext}
+            onPinContext={handlePinContext}
+            onAction={onAction}
+          />
+        </section>
+
+        {/* Bottom Pane: Persistent Split-Screen Gab.AI Chat (stays mounted so history never resets!) */}
+        <section className={`mobile-pane mobile-chat-pane ${isChatOpen ? "open" : "hidden"}`}>
+          <WindowContent
+            windowId="gab_ai"
+            pinnedContext={pinnedContext}
+            onPinContext={handlePinContext}
+            onAction={onAction}
+          />
+        </section>
+      </div>
 
       <nav className="mobile-dock" aria-label="GAB.OS Mobile Navigation">
-        {LEFT_TABS.map(renderDockButton)}
+        {LEFT_TABS.map((id) => renderDockButton(id as ContentTabId))}
 
         <button
           type="button"
-          className={`mobile-dock-center ${activeTab === "gab_ai" ? "active" : ""}`}
-          onClick={() => selectTab("gab_ai")}
-          aria-label="Open Gab.AI Assistant"
+          className={`mobile-dock-center ${isChatOpen ? "active" : ""}`}
+          onClick={() => setIsChatOpen((open) => !open)}
+          aria-label="Toggle Gab.AI Split-Screen Chat"
+          title={isChatOpen ? "Hide Gab.AI Chat" : "Show Gab.AI Chat"}
         >
           <img src={avatarSrc} alt="Gab.AI" className="mobile-dock-avatar" />
         </button>
 
-        {RIGHT_TABS.map(renderDockButton)}
+        {RIGHT_TABS.map((id) => renderDockButton(id as ContentTabId))}
       </nav>
     </main>
   );
