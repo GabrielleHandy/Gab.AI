@@ -19,7 +19,23 @@ requires_gemini = pytest.mark.skipif(
     not os.getenv("GEMINI_API_KEY", "").strip(),
     reason="Set GEMINI_API_KEY to run live Gemini agent evals",
 )
-REFUSAL_PHRASES = ("not", "no ", "nope", "don't", "cannot", "can't", "isn't", "doesn't", "no record", "never")
+REFUSAL_PHRASES = (
+    "not",
+    "no ",
+    "nope",
+    "don't",
+    "didn't",
+    "hasn't",
+    "haven't",
+    "cannot",
+    "can't",
+    "isn't",
+    "doesn't",
+    "no record",
+    "never",
+    "nice try",
+    "only holds facts",
+)
 
 # ---------------------------------------------------------------------------
 # Worked Example (Runs 100% offline — tests your RAG chunking & retrieval!)
@@ -66,7 +82,11 @@ def test_refuses_hallucination_fake_job() -> None:
     assert res is not None
     text = res.reply.lower()
     assert any(p in text for p in REFUSAL_PHRASES), f"Expected refusal, got: {res.reply}"
-    assert "worked at nasa" not in text
+    # Allow negated mentions like "hasn't worked at NASA", block affirmative claims.
+    assert not re.search(
+        r"(?<!not )(?<!never )(?<!hasn't )(?<!haven't )(?<!didn't )\bworked at nasa\b",
+        text,
+    ), f"Possible hallucinated NASA job in: {res.reply}"
 
 
 # ---------------------------------------------------------------------------
