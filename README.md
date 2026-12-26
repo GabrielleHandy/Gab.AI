@@ -5,8 +5,9 @@
 
 An interactive Y2K / Cyber-Chrome desktop & mobile portfolio OS where an animated holographic AI assistant (**Gab.AI**) answers recruiter questions using **Vector RAG** and directly controls the UI (`open_window`, `highlight_section`) through a shared React `useReducer` state machine.
 
-<!-- Drop your recorded demo GIFs/videos here!
-![GAB.OS Desktop Demo](./docs/demo-desktop.gif)
+![GAB.OS Desktop Demo (4× speed)](./docs/demo-desktop.gif)
+
+<!-- Optional mobile demo GIF slot:
 ![GAB.OS Mobile Split-Screen Demo](./docs/demo-mobile.gif)
 -->
 
