@@ -53,7 +53,7 @@ export function WindowContent({
               <p className="card-copy">
                 Privacy-first indoor search rover with MuJoCo 3D sim, FastAPI/WebSockets PWA, local VLMs
                 (Qwen2.5-VL / Qwen3.6-35B), human-in-the-loop refinement, and an automated eval harness
-                (<strong>66.7% strict success / 100% visual find rate</strong>).
+                (<strong>2 of 6 found on graded evals, 7B</strong>).
               </p>
               <div className="pill-row">
                 <a
