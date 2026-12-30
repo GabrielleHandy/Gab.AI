@@ -3,16 +3,14 @@
 - **Stack:** Python, FastAPI, WebSockets, MuJoCo 3D Physics Sim, Pydantic Structured Outputs, Ollama (`qwen2.5vl:7b`), llama.cpp (`qwen3.6-35b`), pytest, PWA.
 - **What it does:** A privacy-first indoor search robot that explores cluttered rooms, sends candidate photos with bounding boxes for human-in-the-loop confirmation ("No, it's smaller"), rewrites search queries to avoid recency bias, and activates Beacon Mode (chime + LED) when confirmed.
 - **Key Engineering & Evals:**
-  - Built a headless MuJoCo eval harness (`evals/run_eval.py`) with ground-truth distance grading and an interactive Trace Viewer + Run A vs. Run B comparison UI.
-  - Experiment 1 (7B baseline): 33.3% success, 8.83 avg steps, 4.67s/step — traces revealed coffee-table overhang stalls and pan_tilt loops.
-  - Experiment 2 (7B + v2 Conditional 360° Scan + Odometry Stall Detection): 33.3% success, 7.33 avg steps, 3.58s/step — eliminated control loops and isolated 7B perception on minimalist shapes.
-  - Experiment 3 (35B `qwen3.6-35b` vs 7B): 66.7% strict success (100% visual find rate, 0 timeouts), 3.67 avg steps, 21.08s/step — quantified the 5.9x latency vs. 2x accuracy tradeoff on 8GB VRAM.
-  - Experiment 4 (7B + detailed MuJoCo object geometry): 50.0% success, 5.83 avg steps, 3.35s/step — yellow notebook flipped from 12-step timeout to 3-step success (5.2s).
-  - Experiment 5 (7B + forced 360° scan `< 0.85` regression): 16.7% success, 7.17 avg steps, 2.44s/step — traces revealed the forced scan spun away from a visible red mug (0.50 confidence) into a plain wall.
-  - Experiment 6 (7B + conditional `< 0.45` scan + turn-loop breaker + dry-spell local vantage re-scan): 50.0% strict success (83.3% visual find), 33.3% spotted (>1.1m), 4.83 avg steps, 1.95s/step — flipped both `small_red_mug` (6 steps, 0.55m) and `large_red_bottle` (2 steps, 1.04m) to success.
+  - Built a headless MuJoCo eval harness (`evals/run_eval.py`) over 6 search tasks, with an interactive Trace Viewer + Run A vs. Run B comparison UI.
+  - Audited the grader: it only checked how close the robot stopped, so some "wins" were the wrong object. A success now needs the right object and a distance within 1.1m.
+  - Current graded results (Experiment 7): `qwen2.5vl:7b` found 2 of 6 (33.3%) in all 4 runs at about 4.55s/step; `qwen3.6-35b` found 1 of 6 (16.7%) in all 3 runs at about 15.77s/step.
+  - Experiments 1 to 6 used the old distance-only grader, so their success rates are not comparable.
+  - Experiment 8: tried a shorter guardrail step, measured no clear gain on the 35B and a drop on the 7B, and reverted it.
 - **V2 Upgrades & Hardware Bring-Up:**
   - **Best-Sighting Goal-Lock & Local Vantage Re-Scan (`session.py`):** Finishes a full 360° scan (early exit at ≥ 85% confidence), pivots to the highest-confidence sighting (`-step` tie-breaker, 60% floor), and triggers an in-place 360° re-scan after 4 consecutive dry steps with no sighting.
   - **Two-Phase Batch Escalation Hybrid Router (`_batch_verify_candidates`):** Because an 8 GB GPU holds only one model at a time, fast `qwen2.5vl:7b` scans and caches candidate JPEGs; if nothing clears 85%, it swaps to `qwen3.6-35b` at most once per search to batch-verify every saved frame.
   - **Sim-to-Real Hardware Adapter (`ElegooRover`):** Implements `RoverInterface` over local Wi-Fi HTTP (`GET /capture`, `POST /cmd`) for an ELEGOO Smart Robot Car V4.0 (`ESP32S3-Camera-V1.3` + Arduino UNO R3) with capped PWM speed, ultrasonic stop guard (`<= 0.25m`), `try/finally` guaranteed motor-stop, and zero-dependency `.env` loading.
   - **ELEGOO Protocol Fixes:** Verified live Wi-Fi, 8 MB PSRAM, ultrasonic (`{1_4}`), and servo (`{1_ok}`) control after catching `Serial2` (`RX=3, TX=40 @ 9600`), `"H": "1"` / `{1_42}` regex, `1=Left / 2=Right`, and `servo × 10` from ELEGOO's official source repos. Camera error `0x105` was isolated to a torn `BXF5001-5640-V3.0` FPC ribbon cable (replacement requested).
-  - **Live Replay Dashboard & Tests:** GitHub Pages dashboard (`https://gabriellehandy.github.io/findbot/`) with corner-bracket bounding boxes, numbered step player, and side-by-side 7B vs. 35B comparison; 12/12 passing offline `pytest` unit tests.
+  - **Live Replay Dashboard & Tests:** GitHub Pages dashboard (`https://gabriellehandy.github.io/findbot/`) with corner-bracket bounding boxes, numbered step player, and side-by-side 7B vs. 35B comparison; 19/19 passing offline `pytest` unit tests.
